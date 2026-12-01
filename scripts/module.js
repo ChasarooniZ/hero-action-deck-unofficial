@@ -19,6 +19,7 @@ Hooks.once("ready", async function () {
         const change = Number(data?.change);
         if (!Number.isNaN(change)) {
           modifyVillainPoints(change);
+          setupHeroicFatesHUD();
         }
       }
     });
@@ -36,6 +37,14 @@ Hooks.once("ready", async function () {
         ) {
           setupHeroicFatesHUD();
         }
+      });
+      Hooks.on("pf2e-reroll", (_old, _new, context) => {
+        game.socket.emit(`module.${MODULE_ID}`, {
+          event: "modifyVillainPoints",
+          data: {
+            change: 1,
+          },
+        });
       });
     }
     setupHeroicFatesHUD();

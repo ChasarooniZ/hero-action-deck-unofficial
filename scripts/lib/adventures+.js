@@ -83,6 +83,7 @@ export async function setupHeroicFatesHUD() {
               .file(Sequencer.Helpers.random_object_element(SFX.PLAY))
               .play({ preload: true });
           }
+          handleSpecificCase(fate, isGM, pts);
           createFateChatMessage(fate, isGM, pts);
         }
         // if (id) {
@@ -250,6 +251,25 @@ async function pickPointsToSpend(fate, points) {
   }
 }
 
+async function handleSpecificCase(fate, isGM, pts) {
+  const actor = isGM ? canvas.tokens.controlled?.[0] : game.user?.character;
+  const DamageRoll = CONFIG.Dice.rolls.find((r) => r.name === "DamageRoll");
+
+  switch (fate?.name) {
+    case "Deny Death":
+      new DamageRoll(
+        `${pts === 1 ? 1 : (actor?.level ?? 1)}[healing]`,
+      ).toMessage({ flavor: "Deny Death" });
+      break;
+    case "Heroic Recovery":
+      if (pts === 1) return;
+      new DamageRoll(
+        `${pts === 2 ? 1 : (actor?.level + actor?.abilities?.con?.mod ?? 1)}[healing]`,
+      ).toMessage({ flavor: "Deny Death" });
+      break;
+  }
+}
+
 const HERO_POINT_FATES = [
   {
     icon: "<i class='fa-solid fa-dice-d20'></i>",
@@ -296,7 +316,7 @@ const HERO_POINT_FATES = [
       },
       {
         cost: 2,
-        text: "If your Aid is successful, the triggering creature can roll twice and use the better result. The creature increases its degree of success to be one step better, regardless of whether they attempted to reroll the triggering check.",
+        text: "If your Aid isn't a critical failure, the triggering creature can roll twice and use the better result.",
       },
     ],
     special: "",
